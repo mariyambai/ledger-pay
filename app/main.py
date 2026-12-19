@@ -2,7 +2,7 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse,RedirectResponse
 from sqlalchemy.exc import IntegrityError
 
 from .api import router
@@ -43,7 +43,9 @@ app.include_router(router)
 async def ledger_error_handler(_: Request, exc: LedgerError) -> JSONResponse:
     return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
 
-
+@app.get("/", include_in_schema=False)
+def root() -> RedirectResponse:
+    return RedirectResponse(url="/docs")
 @app.get("/health", tags=["meta"])
 def health() -> dict:
     return {"status": "ok"}
